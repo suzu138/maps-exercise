@@ -3,45 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>コード2：複数の座標を線で結ぶ</title>
+  <title>東京での行動軌跡</title>
   <style>
-    body { font-family: sans-serif; margin: 16px; color: #102c49; }
-    h1 { font-size: 1.5rem; }
-    #map { height: 500px; max-height: 65vh; width: 100%; }
-    button { font: inherit; padding: 8px 12px; margin: 4px 4px 10px 0; }
-    #out { white-space: pre-wrap; overflow-wrap: anywhere; }
+    body { font-family: sans-serif; margin: 16px; color: #18324b; background: #f7f9fc; }
+    h1 { font-size: 1.5rem; margin-bottom: 8px; }
+    p { line-height: 1.7; }
+    #map { height: 520px; max-height: 70vh; width: 100%; border-radius: 14px; overflow: hidden; }
+    .route-note { background: white; padding: 12px 16px; border-radius: 12px; margin: 12px 0; }
+    .route-note ol { margin: 6px 0 0; padding-left: 1.5rem; line-height: 1.8; }
   </style>
 </head>
 <body>
   <nav><a href="index.html">演習一覧に戻る</a></nav>
-  <h1>コード2：複数の座標を線で結ぶ</h1>
+  <h1>東京での行動軌跡</h1>
+  <p>バスタ新宿から浅草駅まで、東京で訪れた場所を順番に結んだ地図です。</p>
+  <div class="route-note"><strong>移動した場所</strong><ol><li>バスタ新宿</li><li>恵比寿駅</li><li>虎ノ門ヒルズ駅</li><li>浅草駅</li></ol></div>
   <div id="maps-key-panel"></div>
   <div id="map"></div>
   <script>
-    let map, marker;
+    let map;
 
     function initMap() {
       map = new google.maps.Map(document.getElementById("map"), {
-        center: {lat:38.348484, lng:140.839695},
-        zoom:15, mapId:"DEMO_MAP_ID"
-      });
-      marker = new google.maps.marker.AdvancedMarkerElement({
-        map: map,
-        position: {lat:38.348484, lng:140.839695},
-        title: "指定地点"
+        center: {lat:35.67, lng:139.75},
+        zoom:12,
+        mapId:"DEMO_MAP_ID",
+        mapTypeControl:false,
+        streetViewControl:false
       });
 
+      // 各地点の座標（緯度・経度）
       const path = [
-        {lat:38.348484, lng:140.839695},
-        {lat:38.3444747, lng:140.8352201},
-        {lat:38.3353998, lng:140.8395371},
-        {lat:38.3342597, lng:140.8532995}
+        {lat:35.68855, lng:139.70075}, // バスタ新宿
+        {lat:35.64664, lng:139.71005}, // 恵比寿駅
+        {lat:35.66733, lng:139.74777}, // 虎ノ門ヒルズ駅
+        {lat:35.71074, lng:139.79777}  // 浅草駅
       ];
-      new google.maps.Polyline({
-        map: map, path: path,
-        strokeColor: "#FF00FF", strokeWeight: 5
+
+      const places = ["① バスタ新宿", "② 恵比寿駅", "③ 虎ノ門ヒルズ駅", "④ 浅草駅"];
+
+      // 各地点にマーカーを表示
+      path.forEach((position, index) => {
+        new google.maps.marker.AdvancedMarkerElement({
+          map: map,
+          position: position,
+          title: places[index]
+        });
       });
-      map.setZoom(12);
+
+      // 地点を順番に結ぶ
+      new google.maps.Polyline({
+        map: map,
+        path: path,
+        geodesic: true,
+        strokeColor: "#E85D75",
+        strokeOpacity: 0.9,
+        strokeWeight: 5
+      });
+
+      // 4地点すべてが画面に収まるように自動調整
+      const bounds = new google.maps.LatLngBounds();
+      path.forEach(point => bounds.extend(point));
+      map.fitBounds(bounds, 55);
     }
   </script>
   <!-- Demo Keyはブラウザ内に保持し、公開HTMLには記述しない -->
