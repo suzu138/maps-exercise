@@ -178,6 +178,82 @@
 
   </div>
   <!-- Demo Keyはブラウザ内に保持し、公開HTMLには記述しない -->
-  <script src="./maps-loader.js"></script>
+ <script>
+  let map, marker;
+
+  // 地図の初期設定
+  function initMap() {
+    map = new google.maps.Map(document.getElementById("map"), {
+      center: { lat: 38.348484, lng: 140.839695 },
+      zoom: 15,
+      mapId: "DEMO_MAP_ID"
+    });
+
+    marker = new google.maps.marker.AdvancedMarkerElement({
+      map: map,
+      position: { lat: 38.348484, lng: 140.839695 },
+      title: "現在地"
+    });
+  }
+
+  // エラー表示
+  function showError(e) {
+    document.getElementById("out").textContent =
+      "位置取得エラー：" + e.message;
+  }
+
+  // 現在地を取得
+  function showPosition() {
+    if (!map || !marker) {
+      document.getElementById("out").textContent =
+        "地図の読み込み完了後に実行してください。";
+      return;
+    }
+
+    if (!navigator.geolocation) {
+      document.getElementById("out").textContent =
+        "このブラウザでは位置情報を取得できません。";
+      return;
+    }
+
+    document.getElementById("out").textContent =
+      "現在地を取得しています...";
+
+    navigator.geolocation.getCurrentPosition(p => {
+
+      const pos = {
+        lat: p.coords.latitude,
+        lng: p.coords.longitude
+      };
+
+      // マーカーを移動
+      marker.position = pos;
+
+      // 地図を現在地に移動
+      map.panTo(pos);
+      map.setZoom(16);
+
+      // 情報カードを更新
+      document.getElementById("coordinates").textContent =
+        pos.lat.toFixed(6) + ", " + pos.lng.toFixed(6);
+
+      document.getElementById("accuracy").textContent =
+        "約 " + Math.round(p.coords.accuracy) + " m";
+
+      document.getElementById("time").textContent =
+        new Date(p.timestamp).toLocaleTimeString("ja-JP");
+
+      document.getElementById("out").textContent =
+        "現在地を取得しました！";
+
+    }, showError, {
+      enableHighAccuracy: true,
+      timeout: 15000
+    });
+  }
+</script>
+
+<!-- Demo Keyはブラウザ内に保持し、公開HTMLには記述しない -->
+<script src="./maps-loader.js"></script>
 </body>
 </html>
