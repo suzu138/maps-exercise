@@ -179,7 +179,7 @@
   </div>
   <!-- Demo Keyはブラウザ内に保持し、公開HTMLには記述しない -->
  <script>
-  let map, marker;
+  let map, marker, accuracyCircle;
 
   // 地図の初期設定
   function initMap() {
@@ -213,6 +213,18 @@ marker = new google.maps.marker.AdvancedMarkerElement({
   position: { lat: 38.348484, lng: 140.839695 },
   title: "イマココ！現在地",
   content: markerContent
+});
+
+// 位置精度を表示する円
+accuracyCircle = new google.maps.Circle({
+  map: map,
+  center: { lat: 38.348484, lng: 140.839695 },
+  radius: 0,
+  fillColor: "#E98DA5",
+  fillOpacity: 0.25,
+  strokeColor: "#E98DA5",
+  strokeOpacity: 0.7,
+  strokeWeight: 2
 });
   }
 
