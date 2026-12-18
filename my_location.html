@@ -248,6 +248,9 @@ marker = new google.maps.marker.AdvancedMarkerElement({
 
       // マーカーを移動
       marker.position = pos;
+      // 位置精度の円を更新
+　　　accuracyCircle.setCenter(pos);
+　　　accuracyCircle.setRadius(p.coords.accuracy);
 
       // 地図を現在地に移動
       map.panTo(pos);
